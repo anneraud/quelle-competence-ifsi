@@ -402,6 +402,7 @@
   .fn-mark{color:var(--new-ink);font-weight:700;font-size:.7rem;margin-left:2px;}
   .footnotes{margin-top:12px;font-size:.78rem;line-height:1.45;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:8px;text-align:justify;-webkit-hyphens:auto;hyphens:auto;}
   .footnotes p{margin:0 0 6px;}
+  .hand-mark{font-size:.95rem;margin-left:2px;}
   .footnotes sup{color:var(--new-ink);font-weight:700;}
   .fn-text{font-size:.76rem;color:var(--ink-soft);margin-top:4px;line-height:1.4;}
 </style>
@@ -670,7 +671,7 @@ function render(){
     const item = r.item;
     const notBefore3rd = NOT_BEFORE_3RD_YEAR_CODES.includes(comp.code);
     const bodyText = item
-      ? `${highlight(item.text, effectiveWords)}${item.isNew ? '<span class="tag-new">Nouveau 2026</span>' : ''}${notBefore3rd ? '<span class="tag-year">Pas avant la 3ème année</span>' : ''}`
+      ? `${highlight(item.text, effectiveWords)}${handMark(item.text)}${item.isNew ? '<span class="tag-new">Nouveau 2026</span>' : ''}${notBefore3rd ? '<span class="tag-year">Pas avant la 3ème année</span>' : ''}`
       : escapeHtml(comp.description);
     html += `
       <div class="card" data-comp="${r.compIndex}">
@@ -724,6 +725,9 @@ function fnIndex(comp, a){
   if(!a.note) return 0;
   return comp.activities.filter(x => x.note).indexOf(a) + 1;
 }
+// Main ☝ : renvoie aux points de vigilance sur les contraceptifs oraux (notes de la C4)
+function handMark(t){ return /^Renouvellement des contraceptifs oraux/.test(t) ? ' <span class="hand-mark" title="Voir les points de vigilance en bas des activités">☝</span>' : ''; }
+
 function buildFootnotesHtml(comp){
   const withNotes = comp.activities.filter(a => a.note);
   if(!withNotes.length) return '';
@@ -743,7 +747,7 @@ function buildActListHtml(comp, notBefore3rd, onlyNew){
       html += `<li class="heading">${escapeHtml(a.text)}</li>`;
     } else {
       const fi = fnIndex(comp, a);
-      html += `<li>${escapeHtml(a.text)}${fi ? `<sup class="fn-mark">${fi}</sup>` : ''}${a.isNew ? '<span class="tag-new">Nouveau 2026</span>' : ''}${notBefore3rd ? '<span class="tag-year">Pas avant la 3ème année</span>' : ''}</li>`;
+      html += `<li>${escapeHtml(a.text)}${fi ? `<sup class="fn-mark">${fi}</sup>` : ''}${handMark(a.text)}${a.isNew ? '<span class="tag-new">Nouveau 2026</span>' : ''}${notBefore3rd ? '<span class="tag-year">Pas avant la 3ème année</span>' : ''}</li>`;
     }
   });
   return html;
